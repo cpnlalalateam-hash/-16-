@@ -1,0 +1,149 @@
+<script>
+// ----------------------------------------------------
+// 2. JavaScript (16タイプ診断ロジック)
+// ----------------------------------------------------
+
+// 1. 16犬種のデータ定義
+const DOG_TYPES = {
+    "ISTJ": { name: "ドーベルマン", catchphrase: "規律を重んじる論理的な守護犬", detail: "あなたの魂は、揺るぎない忠誠心と論理的な思考で成り立っています。非効率を最も嫌い、信頼した相手には鉄壁の安心感を与える、遅咲きの愛を育みます。", affinity: ["ENFP", "ISFP", "ESTP"], conflict: ["INFP", "ENFJ"] },
+    "ESTJ": { name: "ジャーマン・シェパード", catchphrase: "生まれながらのリーダー、統率の犬", detail: "群れをまとめ上げる天性の統率力と、現実的な問題解決能力を持っています。感情論は苦手で、効率と成果を重視します。家族や仲間を現実的に支えることに喜びを感じます。", affinity: ["ISFP", "INFP", "ESTJ"], conflict: ["INFJ", "ENTP"] },
+    "ISTP": { name: "ジャック・ラッセル・テリア", catchphrase: "瞬発力と好奇心の独立者", detail: "常に身体を動かし、五感で世界を理解する探検家です。ルールや計画に縛られることを嫌い、予測不能な状況でも冷静に対処するスキルを持っています。", affinity: ["ESFJ", "ISTP", "ENTP"], conflict: ["ENFJ", "INFJ"] },
+    "ESTP": { name: "ボクサー", catchphrase: "場の空気を変える行動派パフォーマー", detail: "その場を楽しむことに全力を注ぐ生粋のエンターテイナーです。理論よりも行動を優先し、細かいルールや計画には無頓着ですが、その圧倒的な行動力が魅力です。", affinity: ["ISTJ", "ISFP", "ESFP"], conflict: ["INFP", "INTJ"] },
+    "INFP": { name: "チワワ", catchphrase: "静かに世界を想う理想の詩人", detail: "内向的で繊細、自分の内面世界を何よりも大切にするロマンチストです。現実よりも理想を追求し、争いを嫌い、大切な人には深く共感します。", affinity: ["ENFJ", "ENTP", "INFP"], conflict: ["ESTJ", "ESTP"] },
+    "ENFP": { name: "ゴールデン・レトリバー", catchphrase: "無限の愛を配る太陽の犬", detail: "際限のない好奇心と前向きな感情で輝いています。論理よりも「共感」と「楽しさ」を優先します。ムードメーカーの役割で群れに活力を与えます。恋愛では情熱的なサプライズが命です。", affinity: ["ISTJ", "INFJ", "ENTJ"], conflict: ["ISTP", "ESTP"] },
+    "INFJ": { name: "柴犬", catchphrase: "静かな洞察力を持つ、魂の参謀", detail: "他者の感情を深く読み取る洞察力と、揺るぎない信念を持つ理想家です。表には出さない強い意志があり、心を開くまでに時間がかかり、孤独を愛します。", affinity: ["ENFP", "ENTP", "INFJ"], conflict: ["ESTJ", "ESTP"] },
+    "ENFJ": { name: "ラブラドール・レトリバー", catchphrase: "群れを導く、究極の調和主義者", detail: "感情の機微を察知し、群れ全体の幸福を最優先する天性の指導者です。自己犠牲を厭わず、他者のポテンシャルを引き出すのが得意。愛情深く、献身的なパートナーになります。", affinity: ["INFP", "INTJ", "ENFJ"], conflict: ["ISTP", "ESTP"] },
+    "INTJ": { name: "ロットワイラー", catchphrase: "合理性を追求する孤高の戦略家", detail: "感情を排除した絶対的な合理性と、未来を見通す計画性に支配されています。無駄や非効率を嫌い、自分の興味のある分野では誰よりも深く探求します。一度信頼した相手には、長期的な安全と安定を提供します。", affinity: ["ENFJ", "ENTP", "INFP"], conflict: ["ESFP", "ESTP"] },
+    "ENTJ": { name: "ワイマラナー", catchphrase: "目標達成の鬼、圧倒的推進力", detail: "常に目標達成のために集団を動かします。優れた論理と強い意志を持ち、困難な状況でも恐れることはありません。感情論を嫌い、効率的な成果を求める指揮官です。", affinity: ["INFP", "INTJ", "ENTJ"], conflict: ["ISFP", "ESFP"] },
+    "INTP": { name: "アフガン・ハウンド", catchphrase: "知識の探求者、論理の芸術家", detail: "世界がどう動いているのか、その裏にある原理を解明することに喜びを感じます。内向的で、自分の思考を整理する時間を重視。興味のある分野の知識量は圧倒的です。恋愛では、知的な議論と自由な空間を求めます。", affinity: ["ESFJ", "ENTP", "INTP"], conflict: ["ESTJ", "ESFP"] },
+    "ENTP": { name: "プードル", catchphrase: "議論を楽しむ、知的な変革者", detail: "好奇心の赴くままに行動し、常に新しい可能性を探る知的な遊び人です。議論や意見の衝突を恐れず、独創的で多才ですが、一つのことに長く集中するのは苦手です。", affinity: ["ISTJ", "INFJ", "ENFP"], conflict: ["ISFJ", "ESFJ"] },
+    "ISFJ": { name: "キャバリア", catchphrase: "群れの調和を守る、献身的な介護者", detail: "群れの平和と秩序を守ることに存在意義を見出します。細部まで気を配り、他者のニーズを察知して行動します。伝統やルールを重んじますが、争いを避けるため自己主張は苦手。最も信頼できる「癒やし」の存在です。", affinity: ["ESFP", "ISTP", "ISFJ"], conflict: ["ENTP", "INTJ"] },
+    "ESFJ": { name: "マルチーズ", catchphrase: "社交的な女王、愛情表現の達人", detail: "社交的で、誰に対してもオープンに愛情を表現します。共感力が高く、群れの中で誰も孤独にならないよう常に気を配る、社交界のスターです。感謝や愛情を直接的に示されることで最も幸福を感じます。", affinity: ["ISTP", "INTP", "ESFP"], conflict: ["ENTP", "INTJ"] },
+    "ISFP": { name: "パグ", catchphrase: "マイペースな芸術家、五感の表現者", detail: "自分の感情と五感を最優先し、独自の美的感覚に従って行動します。他者の意見に流されず、自由と個性を重んじます。言葉で表現するのは苦手ですが、行動や作品を通じて繊細な感情を表現します。", affinity: ["ESTJ", "ENTJ", "ISFP"], conflict: ["ENFJ", "INFJ"] },
+    "ESFP": { name: "ダルメシアン", catchphrase: "注目を集める、エネルギッシュなスター", detail: "あなたは生まれながらのパフォーマーであり、注目を集めることで活力を得ます。瞬間的な感情と楽しさを追求するため、未来の計画や複雑な議論には興味がありません。", affinity: ["ISTP", "ISFJ", "ESTP"], conflict: ["INTJ", "ENTJ"] }
+};
+
+// 2. 7つの質問の回答を集計し、16タイプコードを決定する関数 (修正済)
+function determineCode() {
+    const answers = {
+        E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0
+    };
+    let allAnswered = true; // 全問回答チェックフラグ
+
+    // 質問と軸の定義
+    const questions = [
+        { name: "q1", map: { E: 'E', I: 'I' } },
+        { name: "q2", map: { E: 'E', I: 'I' } },
+        { name: "q3", map: { S: 'S', N: 'N' } },
+        { name: "q4", map: { S: 'S', N: 'N' } },
+        { name: "q5", map: { T: 'T', F: 'F' } },
+        { name: "q6", map: { T: 'T', F: 'F' } },
+        { name: "q7", map: { J: 'J', P: 'P' } }
+    ];
+
+    questions.forEach(q => {
+        const checked = document.querySelector(`input[name="${q.name}"]:checked`);
+        if (!checked) {
+            allAnswered = false;
+        } else {
+            // mapに基づいて該当する軸のカウンターを増やす
+            answers[checked.value]++; 
+        }
+    });
+
+    if (!allAnswered) {
+        return null; // 回答漏れがある場合はnullを返す
+    }
+    
+    // 軸ごとの判定 (同点の場合は最初のアルファベットを採用)
+    const axis1 = answers.E >= answers.I ? 'E' : 'I';
+    const axis2 = answers.S >= answers.N ? 'S' : 'N';
+    const axis3 = answers.T >= answers.F ? 'T' : 'F';
+    const axis4 = answers.J >= answers.P ? 'J' : 'P';
+
+    return axis1 + axis2 + axis3 + axis4;
+}
+
+// 3. 診断実行関数 (修正済)
+function diagnose() {
+    const code = determineCode();
+    const userName = document.getElementById('user-name').value || 'あなた';
+    
+    if (code === null) {
+        // 回答漏れがある場合はアラートを表示して処理を中断
+        alert("⚠️ すべての質問に回答してください。");
+        return; 
+    }
+
+    const typeData = DOG_TYPES[code];
+    
+    // HTML要素にデータを挿入
+    document.getElementById('diagnosed-name').innerText = `${userName}さんの魂の犬種は...【${typeData.name}】`;
+    document.getElementById('dog-type-catchphrase').innerText = typeData.catchphrase;
+    document.getElementById('dog-type-detail').innerHTML = `<p><strong>【${typeData.name}の核心】</strong></p><p>${typeData.detail}</p>`;
+    
+    // 表示の切り替え
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    
+    // 診断結果コードを保存し、相性チェックに備える
+    localStorage.setItem('myDogType', code);
+    
+    // 相性チェックセクションを表示
+    document.getElementById('affinity-section').style.display = 'block';
+}
+
+// 4. 相性診断関数 (変更なし)
+function checkAffinity() {
+    const myCode = localStorage.getItem('myDogType');
+    const partnerCode = document.getElementById('partner-code').value.toUpperCase().trim();
+    const resultText = document.getElementById('affinity-result-text');
+
+    if (!partnerCode || !DOG_TYPES[partnerCode]) {
+        resultText.innerHTML = '<span style="color:red;">⚠️ 相手のコードを正しく入力してください (例: ENFP)</span>';
+        return;
+    }
+
+    const myType = DOG_TYPES[myCode];
+    const partnerType = DOG_TYPES[partnerCode];
+    let affinityMessage = "";
+    
+    // 1. 最高の相性 (補完関係)
+    if (myType.affinity.includes(partnerCode)) {
+        affinityMessage = `<span style="color: #d04040;">奇跡のコンビネーション！</span><br>お互いの**欠点**を補い合い、**長所**を最大限に伸ばす、運命的なパートナーです。`;
+    
+    // 2. 最悪の相性 (衝突関係)
+    } else if (myType.conflict.includes(partnerCode)) {
+        affinityMessage = `<span style="color: #333;">激突のコントラスト...</span><br>価値観が真逆なため、衝突しやすい関係です。ただし、この**摩擦**が二人の成長を加速させる**試練の相性**でもあります。`;
+    
+    // 3. 安定の相性 (共鳴関係)
+    } else if (myCode === partnerCode) {
+        affinityMessage = `<span style="color: #008000;">共鳴する盟友！</span><br>同じ魂の犬種なので、言葉以上に理解し合えます。安定感抜群ですが、時々刺激を加える工夫が必要です。`;
+    
+    // 4. 通常の相性
+    } else {
+        affinityMessage = `<span style="color: #4682b4;">穏やかな連携。</span><br>大きな問題もなく、無理なく付き合える良好な関係です。新鮮な刺激を与えることで、さらに深い絆が生まれるでしょう。`;
+    }
+
+    resultText.innerHTML = `<strong>${myType.name}</strong> と <strong>${partnerType.name}</strong> の相性は：<br>${affinityMessage}`;
+}
+
+function resetQuiz() {
+    // フォームと表示のリセットロジック (省略)
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('affinity-section').style.display = 'none';
+    document.getElementById('partner-code').value = '';
+    document.getElementById('affinity-result-text').innerHTML = '';
+    
+    document.getElementById('user-name').value = '';
+    document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+    localStorage.removeItem('myDogType');
+}
+
+// ページ読み込み時に初期化
+window.onload = function() {
+    resetQuiz(); 
+    document.getElementById('quiz-area').style.display = 'block';
+};
+</script>
